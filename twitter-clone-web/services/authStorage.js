@@ -52,8 +52,8 @@ export function clearSession() {
 }
 
 // Find by email OR username (case-insensitive) - used by sign in.
-export function findUserByIdentifier(users, identifier) {
-  const value = identifier.trim().toLowerCase();
+export function findUserByIdentifier(users, email) {
+  const value = email.trim().toLowerCase();
   return users.find((u) => u.email === value || u.username.toLowerCase() === value) ?? null;
 }
 

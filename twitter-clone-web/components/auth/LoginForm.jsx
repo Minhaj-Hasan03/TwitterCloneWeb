@@ -22,7 +22,7 @@ export default function LoginForm({ registeredUsername = "" }) {
   } = useForm({
     resolver: zodResolver(signInSchema),
     mode: "onTouched",
-    defaultValues: { identifier: registeredUsername, password: "" },
+    defaultValues: { email: registeredUsername, password: "" },
   });
 
   // only runs when the Zod schema passes
@@ -43,12 +43,12 @@ export default function LoginForm({ registeredUsername = "" }) {
       )}
 
       <TextField
-        id="identifier"
+        id="email"
         label="Email or username"
         placeholder="Email or username"
         autoComplete="username"
-        error={errors.identifier}
-        {...register("identifier")}
+        error={errors.email}
+        {...register("email")}
       />
 
       <PasswordField

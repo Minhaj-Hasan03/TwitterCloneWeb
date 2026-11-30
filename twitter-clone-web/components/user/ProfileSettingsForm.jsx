@@ -7,7 +7,11 @@ import { profileSchema } from "@/validation/schemas";
 import { avatarOptions } from "@/data/data";
 import { useAuth } from "@/components/auth/AuthProvider";
 import UserAvatar from "./UserAvatar";
-import { TextField, FormMessage, SubmitButton } from "@/components/form/FormFields";
+import {
+  TextField,
+  FormMessage,
+  SubmitButton,
+} from "@/components/form/FormFields";
 import styles from "./Settings.module.css";
 
 const BIO_MAX = 160;
@@ -27,7 +31,8 @@ export default function ProfileSettingsForm() {
     mode: "onTouched",
     // start with the current values
     defaultValues: {
-      name: user.name,
+      firstName: user.firstName,
+      lastName: user.lastName,
       username: user.username,
       bio: user.bio,
       avatar: user.avatar,
@@ -35,21 +40,32 @@ export default function ProfileSettingsForm() {
   });
 
   // live values for the bio counter + avatar preview
-  const [name, bio, avatar] = useWatch({ control, name: ["name", "bio", "avatar"] });
+  const [firstName, lastName, bio, avatar] = useWatch({
+    control,
+    name: ["firstName", "lastName", "bio", "avatar"],
+  });
+  const previewName =
+    `${firstName ?? ""} ${lastName ?? ""}`.trim() || user.name;
 
-  function onSubmit(values) {
-    const result = updateProfile(values);
+  async function onSubmit(values) {
+    const result = await updateProfile(values); // NOW awaited
     if (result.error) {
-      setError(result.field, { message: result.error }, { shouldFocus: true });
+      setError(
+        result.field ?? "root",
+        { message: result.error },
+        { shouldFocus: true },
+      );
       return;
     }
-    reset(values); // the saved values become the new "clean" state
+    reset(values);
     setSaved(true);
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      {saved && !isDirty && <FormMessage type="success">Profile saved ✅</FormMessage>}
+      {saved && !isDirty && (
+        <FormMessage type="success">Profile saved ✅</FormMessage>
+      )}
 
       <fieldset className={styles.avatarPicker}>
         <legend>Profile picture</legend>
@@ -61,13 +77,34 @@ export default function ProfileSettingsForm() {
               title={option ? "Use this picture" : "Use my initials"}
             >
               <input type="radio" value={option} {...register("avatar")} />
-              <UserAvatar user={{ name: name || user.name, username: user.username, avatar: option }} size={56} />
+              <UserAvatar
+                user={{
+                  name: previewName || user.name,
+                  username: user.username,
+                  avatar: option,
+                }}
+                size={56}
+              />
             </label>
           ))}
         </div>
       </fieldset>
 
-      <TextField id="name" label="Name" autoComplete="name" error={errors.name} {...register("name")} />
+      <TextField
+        id="firstName"
+        label="First name"
+        autoComplete="given-name"
+        error={errors.firstName}
+        {...register("firstName")}
+      />
+      <TextField
+        id="lastName"
+        label="Last name"
+        autoComplete="family-name"
+        error={errors.lastName}
+        {...register("lastName")}
+      />
+
       <TextField
         id="username"
         label="Username"
@@ -86,7 +123,9 @@ export default function ProfileSettingsForm() {
         {...register("bio")}
       />
 
-      <SubmitButton disabled={!isDirty || isSubmitting}>Save changes</SubmitButton>
+      <SubmitButton disabled={!isDirty || isSubmitting}>
+        Save changes
+      </SubmitButton>
     </form>
   );
 }
